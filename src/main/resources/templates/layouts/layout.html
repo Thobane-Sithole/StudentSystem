@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:fragment="layout(content)">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-void: #080c14;
+            --bg-deep: #0d1117;
+            --bg-surface: #111827;
+            --bg-raised: #1a2332;
+            --bg-card: #1e2d3d;
+            --border: #1f3148;
+            --border-bright: #2d4a6b;
+            --cyan: #00d4ff;
+            --cyan-dim: #0099bb;
+            --green: #00ff88;
+            --green-dim: #00cc6a;
+            --purple: #a78bfa;
+            --orange: #ff8c42;
+            --red: #ff4d6d;
+            --yellow: #ffd60a;
+            --text-primary: #e2e8f0;
+            --text-secondary: #8899aa;
+            --text-muted: #4a6080;
+            --glow-cyan: 0 0 20px rgba(0, 212, 255, 0.15);
+            --glow-green: 0 0 20px rgba(0, 255, 136, 0.15);
+            --radius: 10px;
+            --radius-lg: 16px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Syne', sans-serif;
+            background: var(--bg-void);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            overflow-x: hidden;
+        }
+
+        /* Grid noise texture overlay */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(0,212,255,0.015) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,212,255,0.015) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ── SIDEBAR ── */
+        .sidebar {
+            width: 260px;
+            min-height: 100vh;
+            background: var(--bg-deep);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            left: 0; top: 0; bottom: 0;
+            z-index: 100;
+            padding: 0;
+        }
+
+        .sidebar-logo {
+            padding: 28px 24px 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo-mark {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 38px; height: 38px;
+            background: linear-gradient(135deg, var(--cyan), var(--purple));
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px;
+            box-shadow: 0 0 16px rgba(0,212,255,0.3);
+            flex-shrink: 0;
+        }
+
+        .logo-text {
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            color: var(--text-primary);
+            line-height: 1.2;
+        }
+
+        .logo-sub {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            color: var(--cyan);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 20px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .nav-section-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            color: var(--text-muted);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            padding: 12px 12px 6px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 14px;
+            border-radius: var(--radius);
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.15s ease;
+            position: relative;
+        }
+
+        .nav-link:hover {
+            background: var(--bg-raised);
+            color: var(--text-primary);
+        }
+
+        .nav-link.active {
+            background: linear-gradient(90deg, rgba(0,212,255,0.1), transparent);
+            color: var(--cyan);
+            border-left: 2px solid var(--cyan);
+            padding-left: 12px;
+        }
+
+        .nav-icon {
+            font-size: 16px;
+            width: 20px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .sidebar-footer {
+            padding: 16px 12px;
+            border-top: 1px solid var(--border);
+        }
+
+        .user-chip {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            background: var(--bg-raised);
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+        }
+
+        .avatar {
+            width: 32px; height: 32px;
+            background: linear-gradient(135deg, var(--cyan-dim), var(--purple));
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 13px;
+            font-weight: 700;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .user-info { flex: 1; overflow: hidden; }
+        .user-name { font-size: 13px; font-weight: 600; color: var(--text-primary); truncate: overflow; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .user-id { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--text-muted); }
+
+        .status-dot {
+            width: 8px; height: 8px;
+            background: var(--green);
+            border-radius: 50%;
+            box-shadow: 0 0 6px var(--green);
+            animation: pulse 2s infinite;
+            flex-shrink: 0;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        /* ── MAIN ── */
+        .main {
+            margin-left: 260px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            position: relative;
+            z-index: 1;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 18px 32px;
+            border-bottom: 1px solid var(--border);
+            background: rgba(8, 12, 20, 0.8);
+            backdrop-filter: blur(12px);
+            position: sticky; top: 0; z-index: 50;
+        }
+
+        .page-title {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .page-title h1 {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .breadcrumb {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .breadcrumb span { color: var(--cyan); }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .badge-pill {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            padding: 5px 12px;
+            border-radius: 100px;
+            background: rgba(0,212,255,0.08);
+            border: 1px solid rgba(0,212,255,0.2);
+            color: var(--cyan);
+            letter-spacing: 1px;
+        }
+
+        .content-area {
+            padding: 32px;
+            flex: 1;
+        }
+
+        /* ── CARDS ── */
+        .card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            transition: border-color 0.2s;
+        }
+
+        .card:hover { border-color: var(--border-bright); }
+
+        .card-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .card-title {
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-title .dot {
+            width: 6px; height: 6px;
+            border-radius: 50%;
+        }
+
+        .card-body { padding: 20px; }
+
+        /* ── STAT CARDS ── */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--border-bright);
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+        }
+
+        .stat-card.c1::before { background: linear-gradient(90deg, var(--cyan), transparent); }
+        .stat-card.c2::before { background: linear-gradient(90deg, var(--green), transparent); }
+        .stat-card.c3::before { background: linear-gradient(90deg, var(--purple), transparent); }
+        .stat-card.c4::before { background: linear-gradient(90deg, var(--orange), transparent); }
+
+        .stat-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            color: var(--text-muted);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 800;
+            line-height: 1;
+            margin-bottom: 4px;
+        }
+
+        .stat-card.c1 .stat-value { color: var(--cyan); }
+        .stat-card.c2 .stat-value { color: var(--green); }
+        .stat-card.c3 .stat-value { color: var(--purple); }
+        .stat-card.c4 .stat-value { color: var(--orange); }
+
+        .stat-sub {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* ── TABLE ── */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        thead tr {
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            font-weight: 500;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            padding: 10px 16px;
+            text-align: left;
+        }
+
+        td {
+            padding: 13px 16px;
+            color: var(--text-primary);
+            border-bottom: 1px solid rgba(31,49,72,0.5);
+        }
+
+        tbody tr:hover td { background: var(--bg-raised); }
+        tbody tr:last-child td { border-bottom: none; }
+
+        .grade-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px; height: 32px;
+            border-radius: 6px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .grade-A { background: rgba(0,255,136,0.1); color: var(--green); border: 1px solid rgba(0,255,136,0.25); }
+        .grade-B { background: rgba(0,212,255,0.1); color: var(--cyan); border: 1px solid rgba(0,212,255,0.25); }
+        .grade-C { background: rgba(255,214,10,0.1); color: var(--yellow); border: 1px solid rgba(255,214,10,0.25); }
+
+        .code-tag {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            background: rgba(167,139,250,0.1);
+            color: var(--purple);
+            padding: 3px 8px;
+            border-radius: 4px;
+            border: 1px solid rgba(167,139,250,0.2);
+        }
+
+        /* ── COURSE CARDS ── */
+        .courses-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 12px;
+        }
+
+        .course-chip {
+            background: var(--bg-raised);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px;
+            transition: all 0.2s;
+        }
+
+        .course-chip:hover {
+            border-color: var(--border-bright);
+            transform: translateY(-1px);
+        }
+
+        .course-code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--cyan);
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+        }
+
+        .course-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+            line-height: 1.3;
+        }
+
+        .credit-pill {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            padding: 3px 10px;
+            background: rgba(0,212,255,0.06);
+            border: 1px solid rgba(0,212,255,0.15);
+            color: var(--cyan-dim);
+            border-radius: 100px;
+            display: inline-block;
+        }
+
+        /* ── FORM ── */
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+        .form-group { display: flex; flex-direction: column; gap: 6px; }
+        .form-group.full { grid-column: 1 / -1; }
+
+        label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        input, select {
+            background: var(--bg-raised);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            padding: 10px 14px;
+            font-family: 'Syne', sans-serif;
+            font-size: 13px;
+            outline: none;
+            transition: border-color 0.15s, box-shadow 0.15s;
+            width: 100%;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--cyan-dim);
+            box-shadow: 0 0 0 3px rgba(0,212,255,0.08);
+        }
+
+        input[readonly] {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        select option { background: var(--bg-surface); }
+
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 11px 22px;
+            background: linear-gradient(135deg, var(--cyan), var(--cyan-dim));
+            color: var(--bg-void);
+            border: none;
+            border-radius: 8px;
+            font-family: 'Syne', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            letter-spacing: 0.5px;
+            transition: all 0.2s;
+            box-shadow: 0 4px 14px rgba(0,212,255,0.25);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(0,212,255,0.35);
+        }
+
+        /* ── GPA DISPLAY ── */
+        .gpa-display {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px;
+            background: linear-gradient(90deg, rgba(0,255,136,0.05), transparent);
+            border-top: 1px solid var(--border);
+            border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+        }
+
+        .gpa-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--text-muted);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .gpa-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 22px;
+            font-weight: 600;
+            color: var(--green);
+            text-shadow: 0 0 20px rgba(0,255,136,0.3);
+        }
+
+        /* ── WELCOME BANNER ── */
+        .welcome-banner {
+            background: linear-gradient(135deg, rgba(0,212,255,0.06) 0%, rgba(167,139,250,0.04) 100%);
+            border: 1px solid rgba(0,212,255,0.15);
+            border-radius: var(--radius-lg);
+            padding: 24px 28px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .welcome-banner::after {
+            content: '{ }';
+            position: absolute;
+            right: 28px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 80px;
+            font-weight: 700;
+            color: rgba(0,212,255,0.04);
+            line-height: 1;
+        }
+
+        .welcome-text h2 {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .welcome-text p {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .semester-tag {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            padding: 6px 14px;
+            background: rgba(0,212,255,0.08);
+            border: 1px solid rgba(0,212,255,0.2);
+            color: var(--cyan);
+            border-radius: 6px;
+            z-index: 1;
+        }
+
+        /* ── TWO-COL LAYOUT ── */
+        .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .three-col { display: grid; grid-template-columns: 3fr 2fr; gap: 20px; }
+        .mb-6 { margin-bottom: 24px; }
+
+        /* ── SCROLLBAR ── */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-deep); }
+        ::-webkit-scrollbar-thumb { background: var(--border-bright); border-radius: 3px; }
+
+        /* ── ANIMATIONS ── */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .content-area > * {
+            animation: fadeInUp 0.35s ease both;
+        }
+
+        .content-area > *:nth-child(1) { animation-delay: 0.05s; }
+        .content-area > *:nth-child(2) { animation-delay: 0.1s; }
+        .content-area > *:nth-child(3) { animation-delay: 0.15s; }
+        .content-area > *:nth-child(4) { animation-delay: 0.2s; }
+    </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+    <div class="sidebar-logo">
+        <div class="logo-mark">
+            <div class="logo-icon">🎓</div>
+            <div>
+                <div class="logo-text">Student Portal</div>
+                <div class="logo-sub">v2.0.1</div>
+            </div>
+        </div>
+    </div>
+
+    <nav class="sidebar-nav">
+        <div class="nav-section-label">Main</div>
+        <a href="/dashboard" class="nav-link active">
+            <span class="nav-icon">⌂</span> Dashboard
+        </a>
+        <a href="/student/grades" class="nav-link">
+            <span class="nav-icon">◈</span> Grades
+        </a>
+        <a href="/student/profile" class="nav-link">
+            <span class="nav-icon">◉</span> Profile
+        </a>
+        <div class="nav-section-label" style="margin-top: 8px;">System</div>
+        <a href="/courses" class="nav-link">
+            <span class="nav-icon">▦</span> Courses
+        </a>
+        <a href="/schedule" class="nav-link">
+            <span class="nav-icon">◷</span> Schedule
+        </a>
+        <a href="/logout" class="nav-link">
+            <span class="nav-icon">⎋</span> Logout
+        </a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <div class="user-chip">
+            <div class="avatar" th:text="${student != null ? student.name.substring(0,2).toUpperCase() : 'JD'}">JD</div>
+            <div class="user-info">
+                <div class="user-name" th:text="${student != null ? student.name : 'John Doe'}">John Doe</div>
+                <div class="user-id" th:text="${student != null ? '#' + student.id : '#S12345'}">#S12345</div>
+            </div>
+            <div class="status-dot"></div>
+        </div>
+    </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+    <div class="topbar">
+        <div class="page-title">
+            <h1>Dashboard</h1>
+            <div class="breadcrumb">portal / <span>overview</span></div>
+        </div>
+        <div class="topbar-actions">
+            <span class="badge-pill">SEMESTER 1 · 2026</span>
+        </div>
+    </div>
+
+    <div class="content-area">
+        <div th:replace="${content} :: content">Content goes here</div>
+    </div>
+</main>
+
+</body>
+</html>

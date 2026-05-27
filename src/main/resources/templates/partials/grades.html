@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<div th:fragment="grades">
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">
+                <span class="dot" style="background: var(--green);"></span>
+                Academic Grades
+            </div>
+        </div>
+        <div style="overflow-x: auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Code</th>
+                        <th>Course</th>
+                        <th>Grade</th>
+                        <th>Cr.</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Dynamic rows -->
+                    <tr th:each="course : ${grades}">
+                        <td><span class="code-tag" th:text="${course.code}">CS101</span></td>
+                        <td th:text="${course.name}">Programming</td>
+                        <td>
+                            <span class="grade-badge"
+                                  th:classappend="${course.grade != null and course.grade.startsWith('A')} ? 'grade-A' : (${course.grade != null and course.grade.startsWith('B')} ? 'grade-B' : 'grade-C')"
+                                  th:text="${course.grade}">A</span>
+                        </td>
+                        <td th:text="${course.credits}" style="color: var(--text-secondary);">3</td>
+                    </tr>
+                    <!-- Fallback static rows if no data -->
+                    <tr th:if="${grades == null or grades.empty}">
+                        <td><span class="code-tag">CS301</span></td>
+                        <td>Data Structures</td>
+                        <td><span class="grade-badge grade-A">A</span></td>
+                        <td style="color: var(--text-secondary);">4</td>
+                    </tr>
+                    <tr th:if="${grades == null or grades.empty}">
+                        <td><span class="code-tag">CS315</span></td>
+                        <td>Operating Systems</td>
+                        <td><span class="grade-badge grade-B">B+</span></td>
+                        <td style="color: var(--text-secondary);">3</td>
+                    </tr>
+                    <tr th:if="${grades == null or grades.empty}">
+                        <td><span class="code-tag">MATH201</span></td>
+                        <td>Linear Algebra</td>
+                        <td><span class="grade-badge grade-A">A-</span></td>
+                        <td style="color: var(--text-secondary);">3</td>
+                    </tr>
+                    <tr th:if="${grades == null or grades.empty}">
+                        <td><span class="code-tag">CS401</span></td>
+                        <td>Software Eng.</td>
+                        <td><span class="grade-badge grade-B">B</span></td>
+                        <td style="color: var(--text-secondary);">4</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="gpa-display">
+            <span class="gpa-label">Cumulative GPA</span>
+            <span class="gpa-value" th:text="${gpa != null ? gpa : '3.60'}">3.60</span>
+        </div>
+    </div>
+</div>
+</html>
